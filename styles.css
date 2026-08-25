@@ -1,0 +1,303 @@
+/* グラスしゅうかん — Glass Habit
+   600×600 加算式ディスプレイ用。#000000 は透明（ページ背景のみ）、
+   UI面は暗グレーで発光させて視認させる。 */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 600px;
+  height: 600px;
+  overflow: hidden;
+  background: #000000; /* additive display: transparent */
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  user-select: none;
+}
+
+#app { width: 600px; height: 600px; padding: 8px; }
+
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.hidden { display: none !important; }
+
+/* ---------- ヘッダー ---------- */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 62px;
+  padding: 0 20px;
+  margin-top: 10px;
+  background: #101218;
+  border: 1px solid #262a33;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+.header.slim { height: 54px; margin-top: 8px; }
+.header h1 {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  flex: 1;
+  white-space: nowrap;
+}
+.header-meta {
+  font-size: 15px;
+  font-weight: 700;
+  color: #7dffa0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 進捗バー ---------- */
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px 6px;
+  flex-shrink: 0;
+}
+.progress-bar {
+  flex: 1;
+  height: 14px;
+  background: #14161d;
+  border: 1px solid #262a33;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #2e9e58, #7dffa0);
+  border-radius: 999px;
+  transition: width 300ms cubic-bezier(0.4, 0.04, 0.5, 1);
+}
+.progress-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: #b8ffce;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- 習慣リスト ---------- */
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.scroll-area::-webkit-scrollbar { display: none; }
+
+.habit-list { padding: 4px 2px; }
+
+.habit-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 18px;
+  margin-bottom: 8px;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: left;
+  background: #12141b;
+  border: 2px solid #262a33;
+  border-radius: 18px;
+  cursor: pointer;
+}
+.habit-item .h-emoji { font-size: 26px; }
+.habit-item .h-name { flex: 1; }
+.habit-item .h-streak {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffb45e;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.habit-item .h-check { font-size: 24px; width: 32px; text-align: center; }
+.habit-item.done {
+  background: #10241a;
+  border-color: #2e5c40;
+}
+.habit-item.done .h-name { color: #b8ffce; }
+.habit-item:focus {
+  outline: none;
+  border-color: #7dffa0;
+  background: #17301f;
+  box-shadow: 0 0 16px rgba(125, 255, 160, 0.3);
+}
+
+/* ---------- レール ---------- */
+.rail {
+  display: flex;
+  gap: 12px;
+  padding: 10px 2px 6px;
+  flex-shrink: 0;
+}
+.rail-btn {
+  flex: 1;
+  min-height: 58px;
+  padding: 10px 16px;
+  font-size: 19px;
+  font-weight: 700;
+  font-family: inherit;
+  color: #ffffff;
+  background: #14303a;
+  border: 2px solid #2a5563;
+  border-radius: 16px;
+  cursor: pointer;
+}
+.rail-btn.ghost {
+  background: #14161d;
+  border-color: #2a2f3c;
+  color: #aeb6c6;
+}
+.rail-btn:focus {
+  outline: none;
+  background: #1a4a5a;
+  border-color: #7ee7ff;
+  box-shadow: 0 0 16px rgba(126, 231, 255, 0.35);
+}
+.rail-btn.ghost:focus { background: #1d222c; border-color: #7ee7ff; }
+
+/* ---------- トースト ---------- */
+.toast {
+  position: absolute;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 536px;
+  padding: 10px 22px;
+  font-size: 17px;
+  font-weight: 700;
+  background: #101218;
+  border: 1px solid #3a4152;
+  border-radius: 24px;
+  color: #ffd868;
+  white-space: nowrap;
+  z-index: 20;
+  box-shadow: 0 0 18px rgba(255, 216, 104, 0.25);
+}
+
+/* ---------- パーフェクト演出 ---------- */
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  overflow: hidden;
+}
+.confetti span {
+  position: absolute;
+  font-size: 26px;
+  animation: pop 1300ms cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+}
+@keyframes pop {
+  0%   { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  15%  { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; }
+}
+
+/* ---------- きろく ---------- */
+.stat-chips {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 0 10px;
+  flex-shrink: 0;
+}
+.chip {
+  padding: 7px 14px;
+  font-size: 14.5px;
+  font-weight: 700;
+  background: #101218;
+  border: 1px solid #2a2f3c;
+  border-radius: 999px;
+  color: #dfe5f0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#heatmap {
+  align-self: center;
+  background: #0d0f16;
+  border: 1px solid #262a33;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+.streak-list {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 10px 6px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-content: flex-start;
+}
+.streak-list::-webkit-scrollbar { display: none; }
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  background: #12141b;
+  border: 1px solid #262a33;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.streak-pill .s-fire { color: #ffb45e; font-variant-numeric: tabular-nums; }
+
+/* ---------- へんしゅう ---------- */
+.edit-hint {
+  font-size: 14px;
+  color: #8a93a6;
+  padding: 8px 6px 4px;
+  flex-shrink: 0;
+}
+.edit-list { padding: 4px 2px; }
+.edit-section {
+  font-size: 13px;
+  font-weight: 700;
+  color: #7ee7ff;
+  letter-spacing: 0.1em;
+  padding: 10px 6px 6px;
+}
+.edit-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 16px;
+  margin-bottom: 6px;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: left;
+  background: #12141b;
+  border: 2px solid #262a33;
+  border-radius: 16px;
+  cursor: pointer;
+}
+.edit-item .e-emoji { font-size: 22px; }
+.edit-item .e-name { flex: 1; }
+.edit-item .e-mark { font-size: 18px; color: #8a93a6; }
+.edit-item.active { border-color: #2e5c40; background: #10241a; }
+.edit-item.active .e-mark { color: #7dffa0; }
+.edit-item:focus {
+  outline: none;
+  border-color: #7ee7ff;
+  background: #1a2530;
+  box-shadow: 0 0 14px rgba(126, 231, 255, 0.3);
+}

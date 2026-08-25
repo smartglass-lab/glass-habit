@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=600, height=600, initial-scale=1.0, user-scalable=no">
+  <meta name="description" content="Meta Ray-Ban Display 用の習慣トラッカー。毎日の習慣をタップでチェックすると、連続日数（ストリーク）とGitHub風ヒートマップが視界に浮かびます。全習慣達成でパーフェクト演出。データは端末に自動保存。">
+  <meta name="mrbd-web-app-capable" content="yes">
+  <title>グラスしゅうかん — Glass Habit</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- きょう（ホーム） -->
+    <div id="home" class="screen">
+      <div class="header">
+        <h1>☑️ グラスしゅうかん</h1>
+        <span class="header-meta" id="home-date"></span>
+      </div>
+      <div class="progress-row">
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <span class="progress-label" id="progress-label"></span>
+      </div>
+      <div class="habit-list scroll-area" id="habit-list"></div>
+      <div class="rail">
+        <button class="rail-btn focusable" data-action="go-stats">📊 きろく</button>
+        <button class="rail-btn ghost focusable" data-action="go-edit">✚ へんしゅう</button>
+      </div>
+      <div class="toast hidden" id="toast"></div>
+      <div class="confetti hidden" id="confetti"></div>
+    </div>
+
+    <!-- きろく（ヒートマップ） -->
+    <div id="stats" class="screen hidden">
+      <div class="header slim">
+        <h1>📊 きろく</h1>
+        <span class="header-meta" id="stats-range"></span>
+      </div>
+      <div class="stat-chips">
+        <span class="chip" id="stat-today"></span>
+        <span class="chip" id="stat-perfect"></span>
+        <span class="chip" id="stat-total"></span>
+      </div>
+      <canvas id="heatmap" width="552" height="200"></canvas>
+      <div class="streak-list" id="streak-list"></div>
+      <div class="rail">
+        <button class="rail-btn focusable" data-action="back">← もどる</button>
+      </div>
+    </div>
+
+    <!-- へんしゅう -->
+    <div id="edit" class="screen hidden">
+      <div class="header slim">
+        <h1>✚ へんしゅう</h1>
+        <span class="header-meta" id="edit-count"></span>
+      </div>
+      <p class="edit-hint">タップで 習慣を はずす／ついかする</p>
+      <div class="edit-list scroll-area" id="edit-list"></div>
+      <div class="rail">
+        <button class="rail-btn focusable" data-action="back">← もどる</button>
+      </div>
+      <div class="toast hidden" id="toast-edit"></div>
+    </div>
+
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
